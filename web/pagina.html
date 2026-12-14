@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas de mates</title>
+<style>/* ESTILO */</style>
+</head>
+<body>
+<header><div class="centro cabecalho">
+  <h1><span aria-hidden="true">♞</span>Atlas de mates</h1>
+  <div class="acoes"><button id="importar">Posição FEN</button><button id="ajuda">Como funciona</button></div>
+</div></header>
+<main class="centro">
+  <nav id="finais" aria-label="Escolher final"></nav>
+  <div class="estudo">
+    <section class="jogo" aria-label="Tabuleiro e controles">
+      <div id="tabuleiro" aria-label="Tabuleiro de xadrez"></div>
+      <div class="controles">
+        <button id="voltar">← Voltar</button>
+        <button id="reiniciar">Reiniciar</button>
+        <button id="mapa">Mapa do rei</button>
+        <button id="virar">Virar tabuleiro</button>
+      </div>
+    </section>
+    <section class="painel">
+      <div class="linha">
+        <span id="vez"></span><span id="codigo"></span>
+      </div>
+      <h2 id="estado" aria-live="polite"></h2>
+      <p id="detalhe"></p>
+      <div class="botoes">
+        <button id="melhor">Jogar melhor lance</button>
+        <button id="sortear">Outra posição</button>
+      </div>
+      <div class="linha topo-lista"><h3>Lances legais</h3><button id="ocultar" aria-pressed="false">Ocultar avaliação</button></div>
+      <div id="lista"></div>
+      <div id="historico"></div>
+    </section>
+  </div>
+</main>
+<dialog id="modal"><form method="dialog"><button aria-label="Fechar" class="fechar">×</button></form>
+  <section id="editor">
+    <h2>Posição FEN</h2>
+    <p>Use as peças brancas contra o rei preto. A letra w indica a vez das brancas e b, a das pretas.</p>
+    <form id="formulario">
+      <label for="entrada">Tabuleiro e vez de jogar</label>
+      <textarea id="entrada" rows="3" required spellcheck="false"></textarea>
+      <p id="erro" role="alert"></p>
+      <button class="primario">Analisar posição</button>
+    </form>
+  </section>
+  <section id="guia">
+    <h2>Como explorar</h2>
+    <p>Escolha um final. Clique em uma peça e depois na casa de destino. Para promover, escolha a nova peça. Você também pode selecionar qualquer lance na lista.</p>
+    <p>As brancas procuram o mate mais curto. As pretas tentam empatar ou adiar o mate. A indicação em cada linha considera a posição depois do lance. Um meio-lance é uma jogada de um dos lados.</p>
+    <p>Em Mapa do rei, experimente trocar a vez. Os números contam as jogadas das brancas até o mate em cada casa do rei preto.</p>
+    <p>O motor parte dos mates e percorre os lances ao contrário. Ele calcula a distância com jogo perfeito, sem regras de repetição ou relógio dos 50 lances. Empate inclui ciclos e posições sem material para dar mate.</p>
+    <p>O primeiro cálculo de cada final acontece neste dispositivo. Bispo e cavalo costuma ser o mais demorado. A posição FEN permite copiar ou abrir uma configuração específica.</p>
+  </section>
+  <section id="promover"><h2>Promover a</h2><div id="escolhas"></div></section>
+  <section id="explorar">
+    <h2>Mapa do rei preto</h2>
+    <p>Escolha uma casa para começar outro estudo com as mesmas peças brancas. O contorno indica a posição atual.</p>
+    <div class="linha"><strong id="turno"></strong><button id="troca">Trocar a vez</button></div>
+    <div id="grade"></div>
+    <p id="legenda">Os números indicam quantos lances das brancas faltam para o mate. E indica empate e as casas cinza são inválidas.</p>
+    <button id="oposicao" class="primario">Explorar oposição de reis</button>
+  </section>
+</dialog>
+<script type="module">/* MOTOR */</script>
+</body>
+</html>

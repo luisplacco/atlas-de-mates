@@ -1,0 +1,15 @@
+{
+  "name": "atlas-de-mates",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "Finais de xadrez por análise retrógrada em JavaScript",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test",
+    "medir": "node experimentos/medir.js",
+    "build": "node web/gerar.js",
+    "analisar": "node cli.js"
+  },
+  "engines": { "node": ">=22" }
+}

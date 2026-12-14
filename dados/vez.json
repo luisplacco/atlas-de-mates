@@ -1,0 +1,50 @@
+{
+  "KQK": {
+    "pares": 144508,
+    "ganhaNosDois": 143636,
+    "empataNosDois": 0,
+    "ganhaSeComecar": 872,
+    "ganhaSePassar": 0,
+    "exemplo": null
+  },
+  "KRK": {
+    "pares": 175168,
+    "ganhaNosDois": 164972,
+    "empataNosDois": 0,
+    "ganhaSeComecar": 10196,
+    "ganhaSePassar": 0,
+    "exemplo": null
+  },
+  "KBNK": {
+    "pares": 10875504,
+    "ganhaNosDois": 9185408,
+    "empataNosDois": 53320,
+    "ganhaSeComecar": 1636776,
+    "ganhaSePassar": 0,
+    "exemplo": null
+  },
+  "KBBK": {
+    "pares": 2504128,
+    "ganhaNosDois": 2236384,
+    "empataNosDois": 520,
+    "ganhaSeComecar": 267224,
+    "ganhaSePassar": 0,
+    "exemplo": null
+  },
+  "KNNK": {
+    "pares": 5749652,
+    "ganhaNosDois": 0,
+    "empataNosDois": 5749036,
+    "ganhaSeComecar": 616,
+    "ganhaSePassar": 0,
+    "exemplo": null
+  },
+  "KPK": {
+    "pares": 163328,
+    "ganhaNosDois": 97338,
+    "empataNosDois": 38208,
+    "ganhaSeComecar": 27622,
+    "ganhaSePassar": 160,
+    "exemplo": "8/8/8/k7/8/K7/1P6/8 w - - 0 1"
+  }
+}
