@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas de mates</title>
+<style>* { box-sizing: border-box }
+:root {
+  --papel: #f6f3eb; --tinta: #172d28; --verde: #165442; --cinza: #52645c;
+  --linha: #d6d8ca; --clara: #f2e7cc; --escura: #77917b;
+  font-family: "Segoe UI", system-ui, sans-serif; color: var(--tinta); background: var(--papel);
+}
+body, h1, h2, h3, p { margin: 0 }
+button, textarea { font: inherit; color: inherit }
+button { border: 0; background: none; cursor: pointer; font-size: .91rem; font-weight: 600; padding: 9px 12px; border-radius: 6px }
+button:disabled { opacity: .45; cursor: default }
+button:focus-visible, textarea:focus-visible { outline: 3px solid #cb862a; outline-offset: 2px; z-index: 3 }
+button:enabled:hover { background: #152e2610 }
+.centro { max-width: 1160px; margin: 0 auto; padding: 0 4% }
+header { color: #fbf7eb; background: #123b32 }
+.cabecalho, .linha, .acoes, .controles, .botoes, nav { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+.cabecalho { min-height: 76px }
+h1, h2 { font: normal 2rem/1.12 Georgia, serif; letter-spacing: -.035em }
+h1 { display: flex; align-items: center; gap: 12px }
+h1 span { color: #e3bc77; font: 2.4rem/1 "Segoe UI Symbol", serif }
+header button:enabled:hover { background: #ffffff17 }
+#importar { border: 1px solid #ffffff50 }
+#treinar { color: #123b32; background: #e3bc77; padding-inline: 16px }
+#treinar:hover { background: #f4d29c }
+nav { margin: 22px 0; justify-content: start; overflow-x: auto; padding: 4px }
+nav button { white-space: nowrap; color: var(--cinza); padding: 9px 16px; display: flex; gap: 9px; align-items: center }
+nav span { font: 1.28rem/1 "Segoe UI Symbol", serif }
+nav button[aria-pressed="true"], nav button[aria-pressed="true"]:hover { color: var(--verde); background: #dae6d9 }
+.estudo { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr); gap: clamp(24px, 4vw, 64px); padding-bottom: 32px }
+.jogo { width: 100%; max-width: max(440px, calc(100vh - 245px)); justify-self: center }
+#tabuleiro { display: grid; grid-template-columns: repeat(8, 1fr); aspect-ratio: 1; container-type: inline-size; border-radius: 5px; overflow: hidden; box-shadow: 0 5px 20px #2335261a }
+.casa { background: var(--clara); padding: 0; position: relative; border-radius: 0; color: #58745e }
+.casa.escura { background: var(--escura); color: #fbf1d9 }
+.casa:enabled:hover, .casa:focus-visible { background: #d2bf7e; outline-offset: -4px }
+.casa.ultima { box-shadow: inset 0 0 0 80px #fbd24e58 }
+.casa.escolhida, .casa.previa { background: #d7b858 }
+.casa i { position: absolute; font: 600 2cqw/1 "Segoe UI", sans-serif; left: 5%; top: 5% }
+.casa i.col { left: auto; top: auto; right: 5%; bottom: 4% }
+.peca { font: 10cqw/1 "Segoe UI Symbol", "DejaVu Sans", serif; position: absolute; inset: 0; display: grid; place-items: center; color: #16251f; text-shadow: 0 2px 1px #0002 }
+.peca.branca { color: #fffaf0; -webkit-text-stroke: .26cqw #1d3028; text-shadow: 0 .4cqw 0 #27362e }
+.destino::after { content: ""; position: absolute; inset: 35%; background: #134a38a3; border-radius: 50% }
+.destino:has(.peca)::after { inset: 3%; border: .8cqw solid #134a38a3; background: none }
+.controles { padding-top: 12px; color: var(--cinza); flex-wrap: wrap }
+.painel { display: flex; flex-direction: column; min-height: 0; padding-top: 6px }
+#vez { font-weight: 600; font-size: .92rem }
+#vez::before { content: ""; display: inline-block; width: 12px; height: 12px; background: #fff; border: 1px solid var(--verde); border-radius: 50%; margin-right: 9px; vertical-align: -2px }
+#vez.pretas::before { background: var(--tinta) }
+#codigo, #historico { font: .82rem/1.6 Consolas, monospace; color: var(--cinza) }
+h2 { font-size: clamp(2rem, 3.4vw, 3.2rem); margin: 14px 0 10px }
+p { color: var(--cinza); line-height: 1.55; font-size: .98rem }
+#detalhe { min-height: 3.1em }
+.botoes { margin: 20px 0 24px; justify-content: start; flex-wrap: wrap }
+.primario, #melhor { background: var(--verde); color: white; padding: 13px 18px }
+.primario:enabled:hover, #melhor:enabled:hover { background: #0b392d }
+#sortear { border: 1px solid #b0bcad; padding: 12px 14px }
+h3 { font-size: 1rem }
+.topo-lista { border-bottom: 1px solid var(--linha); padding-bottom: 7px }
+#ocultar { font-size: .8rem; color: var(--verde); padding-right: 0 }
+#lista { max-height: clamp(180px, calc(100vh - 510px), 380px); overflow: auto; scrollbar-color: #b6beac transparent; scrollbar-width: thin }
+.lance { display: flex; width: 100%; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--linha); border-radius: 0; padding: 12px 8px; text-align: left }
+.lance span:first-child { font: 600 1rem Consolas, monospace }
+.lance span:last-child { font-size: .88rem; font-weight: 400; color: var(--cinza) }
+.lance.otimo, .lance.otimo span:last-child { color: var(--verde); font-weight: 700 }
+.lance.otimo { background: #e4ecdf }
+#historico { margin-top: 15px; overflow-wrap: anywhere; max-height: 4.8em; overflow: auto }
+dialog { width: min(490px, 94vw); padding: 26px; color: var(--tinta); background: var(--papel); border: 0; border-radius: 10px }
+dialog::backdrop { background: #0a231e88 }
+dialog h2 { font-size: 2rem; margin-top: 0 }
+dialog p { margin: 14px 0 }
+.fechar { float: right; font-size: 1.5rem; line-height: 1 }
+textarea { display: block; padding: 10px; font: 1rem/1.5 Consolas, monospace; width: 100%; margin: 8px 0 }
+#erro { color: #95280e }
+#escolhas button { display: block; width: 100%; text-align: left; font-size: 1.1rem }
+#grade { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; margin: 10px auto 0; max-width: max(256px, calc(100dvh - 370px)) }
+#grade button { aspect-ratio: 1; border-radius: 3px; padding: 0; background: #d5d7ce; font-variant-numeric: tabular-nums }
+#grade .empate { background: #f0d9a7 }
+#grade .vitoria { background: var(--tom); color: white }
+#grade .atual { outline: 3px solid #c8502c; outline-offset: -3px }
+#grade button:enabled:hover { background: #152f27; color: white }
+#grade button:focus-visible { outline: 3px solid #11231b; outline-offset: 0 }
+#troca, #mapa { color: var(--verde); text-decoration: underline; text-underline-offset: 4px }
+#explorar p { font-size: .88rem }
+#explorar .primario { display: block; margin: 0 auto }
+@media (max-width: 800px) {
+  .estudo { grid-template-columns: 1fr; gap: 10px }
+  .centro { max-width: 580px }
+  .cabecalho { min-height: 62px }
+  h1 { font-size: 1.45rem; gap: 5px }
+  h1 span { font-size: 1.6rem }
+  .acoes { gap: 2px }
+  .acoes button, .controles button { padding: 8px 6px; font-size: .8rem }
+  nav { margin: 10px 0; gap: 2px }
+  nav button { padding: 8px 10px }
+  .jogo { max-width: 100% }
+  .controles { padding-top: 6px }
+  #detalhe { min-height: 0 }
+  h2 { margin-top: 8px }
+  .botoes { margin: 12px 0 }
+}
+@media (max-width: 500px) {
+  .cabecalho { flex-direction: column; padding-block: 10px }
+  .acoes { justify-content: center; width: 100% }
+}
+@media (max-width: 440px) {
+  .controles { display: grid; grid-template-columns: 1fr 1fr; gap: 0 }
+  .cabecalho { flex-wrap: wrap; padding-block: 9px }
+  .acoes { flex-wrap: wrap }
+  .botoes button { font-size: .84rem; padding: 12px 10px }
+  .acoes button { font-size: .74rem }
+}
+</style>
+</head>
+<body>
+<header><div class="centro cabecalho">
+  <h1><span aria-hidden="true">♞</span>Atlas de mates</h1>
+  <div class="acoes"><button id="treinar">Treinar</button><button id="importar">Posição FEN</button><button id="ajuda">Como funciona</button></div>
+</div></header>
+<main class="centro">
+  <nav id="finais" aria-label="Escolher final"></nav>
+  <div class="estudo">
+    <section class="jogo" aria-label="Tabuleiro e controles">
+      <div id="tabuleiro" aria-label="Tabuleiro de xadrez"></div>
+      <div class="controles">
+        <button id="voltar">← Voltar</button>
+        <button id="reiniciar">Reiniciar</button>
+        <button id="mapa">Mapa do rei</button>
+        <button id="virar">Virar tabuleiro</button>
+      </div>
+    </section>
+    <section class="painel">
+      <div class="linha">
+        <span id="vez"></span><span id="codigo"></span>
+      </div>
+      <h2 id="estado" aria-live="polite"></h2>
+      <p id="detalhe" aria-live="polite"></p>
+      <div class="botoes">
+        <button id="melhor">Jogar melhor lance</button>
+        <button id="sortear">Outra posição</button>
+      </div>
+      <div class="linha topo-lista"><h3>Lances legais</h3><button id="ocultar" aria-pressed="false">Ocultar avaliação</button></div>
+      <div id="lista"></div>
+      <div id="historico"></div>
+    </section>
+  </div>
+</main>
+<dialog id="modal"><form method="dialog"><button aria-label="Fechar" class="fechar">×</button></form>
+  <section id="editor">
+    <h2>Posição FEN</h2>
+    <p>Use as peças brancas contra o rei preto. A letra w indica a vez das brancas e b, a das pretas.</p>
+    <form id="formulario">
+      <label for="entrada">Tabuleiro e vez de jogar</label>
+      <textarea id="entrada" rows="3" required spellcheck="false"></textarea>
+      <p id="erro" role="alert"></p>
+      <button class="primario">Analisar posição</button>
+    </form>
+  </section>
+  <section id="guia">
+    <h2>Como explorar</h2>
+    <p>Escolha um final. Clique em uma peça e depois na casa de destino. Para promover, escolha a nova peça. Você também pode selecionar qualquer lance na lista.</p>
+    <p>Em Treinar, você joga de brancas e o motor responde com a defesa mais longa. Cada desafio tem uma única abertura ótima. Se precisar de uma pista, peça uma dica de peça.</p>
+    <p>As brancas procuram o mate mais curto. As pretas tentam empatar ou adiar o mate. A indicação em cada linha considera a posição depois do lance. Um meio-lance é uma jogada de um dos lados.</p>
+    <p>Em Mapa do rei, experimente trocar a vez. Os números contam as jogadas das brancas até o mate em cada casa do rei preto.</p>
+    <p>O motor parte dos mates e percorre os lances ao contrário. Ele calcula a distância com jogo perfeito, sem regras de repetição ou relógio dos 50 lances. Empate inclui ciclos e posições sem material para dar mate.</p>
+    <p>O primeiro cálculo de cada final acontece neste dispositivo. Bispo e cavalo costuma ser o mais demorado. A posição FEN permite copiar ou abrir uma configuração específica.</p>
+  </section>
+  <section id="promover"><h2>Promover a</h2><div id="escolhas"></div></section>
+  <section id="explorar">
+    <h2>Mapa do rei preto</h2>
+    <p>Escolha uma casa para começar outro estudo com as mesmas peças brancas. O contorno indica a posição atual.</p>
+    <div class="linha"><strong id="turno"></strong><button id="troca">Trocar a vez</button></div>
+    <div id="grade"></div>
+    <p id="legenda">Os números indicam quantos lances das brancas faltam para o mate. E indica empate e as casas cinza são inválidas.</p>
+    <button id="oposicao" class="primario">Explorar oposição de reis</button>
+  </section>
+</dialog>
+<script type="module">const fonteWorker = "// a1 = 0, b1 = 1, ... h8 = 63. Uma jogada não depende da orientação da tela.\nconst casas = Array.from({ length: 64 }, (_, i) => i);\nconst cor = s => (s ^ (s >> 3)) & 1;\nconst nome = s => \"abcdefgh\"[s % 8] + (1 + (s >> 3));\nconst saltos = {};\nconst alcance = {};\nconst bloqueio = new Uint8Array(64 ** 3);\n\nfor (const tipo of \"KQRBN\") {\n  const mapa = new Uint8Array(64 * 64);\n  alcance[tipo] = mapa;\n  saltos[tipo] = casas.map(de => casas.filter(para => {\n    if (de === para) return false;\n    const dx = Math.abs((de & 7) - (para & 7));\n    const dy = Math.abs((de >> 3) - (para >> 3));\n    const reta = dx === 0 || dy === 0;\n    const diagonal = dx === dy;\n    const atinge = {\n      K: Math.max(dx, dy) === 1,\n      Q: reta || diagonal,\n      R: reta,\n      B: diagonal,\n      N: dx * dy === 2\n    }[tipo];\n    if (!atinge) return false;\n    mapa[de * 64 + para] = 1;\n    if (tipo === \"Q\") {\n      const passo = (para - de) / Math.max(dx, dy);\n      for (let s = de + passo; s !== para; s += passo) {\n        bloqueio[(de * 64 + para) * 64 + s] = 1;\n      }\n    }\n    return true;\n  }));\n}\n\nalcance.P = new Uint8Array(64 * 64);\nfor (const de of casas) {\n  for (const para of [de + 7, de + 9]) {\n    if (para < 64 && Math.abs((de & 7) - (para & 7)) === 1) alcance.P[de * 64 + para] = 1;\n  }\n}\n\n// Só o rei preto é levado ao triângulo. Empates na diagonal ficam duplicados.\nconst triangulo = casas.filter(s => (s >> 3) <= (s & 7) && (s & 7) < 4);\nconst simetrias = Array.from({ length: 8 }, (_, modo) => casas.map(s => {\n  let x = s & 7, y = s >> 3;\n  if (modo & 1) x = 7 - x;\n  if (modo & 2) y = 7 - y;\n  return modo & 4 ? 8 * x + y : 8 * y + x;\n}));\nconst mapaRei = casas.map(s => {\n  const mapa = simetrias.find(t => triangulo.includes(t[s]));\n  const inversa = [];\n  for (const origem of casas) inversa[mapa[origem]] = origem;\n  return { indice: triangulo.indexOf(mapa[s]), mapa, inversa };\n});\nconst pesos = triangulo.map((_, i) => mapaRei.filter(t => t.indice === i).length);\n\n// Uma entrada por aresta concreta. Duas fugas podem cair na mesma casa reduzida.\nconst retornos = triangulo.map(() => []);\nfor (const [origem, rei] of triangulo.entries()) {\n  for (const destino of saltos.K[rei]) {\n    const { indice, inversa } = mapaRei[destino];\n    retornos[indice].push({ origem, inversa });\n  }\n}\n\n// O peão tem direção fixa. Usamos o tabuleiro completo para KPK.\nconst retornosPeao = casas.map(s => saltos.K[s].map(origem => ({ origem, inversa: casas })));\n\n\n\nconst ILEGAL = -2;\nconst EMPATE = -1;\nconst finais = [\"KQK\", \"KRK\", \"KBNK\", \"KBBK\", \"KNNK\", \"KPK\"];\n\nfunction formato(final) {\n  if (!finais.includes(final)) throw new Error(\"Final desconhecido: \" + final);\n  const dupla = final.length === 4;\n  const passo = dupla ? 64 : 1;\n  const porRei = 64 * 64 * passo;\n  const lado = (final === \"KPK\" ? 64 : triangulo.length) * porRei;\n  return { final, dupla, passo, porRei, lado };\n}\n\nfunction indice(tabela, pos) {\n  if (tabela.final === \"KPK\") {\n    return (pos.vez === \"b\" ? tabela.lado : 0) + (pos.preto * 64 + pos.branco) * 64 + pos.a;\n  }\n  const { indice: i, mapa } = mapaRei[pos.preto];\n  const base = (i * 64 + mapa[pos.branco]) * 64 + mapa[pos.a];\n  return (pos.vez === \"b\" ? tabela.lado : 0) + base * tabela.passo\n    + (tabela.dupla ? mapa[pos.b] : 0);\n}\n\nfunction decodificar(tabela, id) {\n  const local = id % tabela.lado;\n  const semB = Math.floor(local / tabela.passo);\n  return {\n    final: tabela.final,\n    vez: id < tabela.lado ? \"w\" : \"b\",\n    preto: tabela.final === \"KPK\" ? semB >> 12 : triangulo[semB >> 12],\n    branco: (semB >> 6) & 63,\n    a: semB & 63,\n    b: tabela.dupla ? local & 63 : -1\n  };\n}\n\nfunction pesoFisico(tabela, local) {\n  if (tabela.final === \"KPK\") return 1;\n  const peso = pesos[Math.floor(local / tabela.porRei)];\n  return tabela.final[1] === tabela.final[2] ? peso / 2 : peso;\n}\n\n// Todo ataque de cavalo ou rei tem segmento intermediário vazio.\nfunction ataca(mapa, de, para, rei, outra) {\n  const par = de * 64 + para;\n  return mapa[par] && !bloqueio[par * 64 + rei] && !bloqueio[par * 64 + outra];\n}\n\nfunction gerar(final, progresso = () => {}, cache = new Map()) {\n  if (cache.has(final)) return cache.get(final);\n  const tabela = formato(final);\n  const peao = final === \"KPK\";\n  const reis = peao ? casas : triangulo;\n  const origens = peao ? retornosPeao : retornos;\n  const promocoes = peao ? [\"KQK\", \"KRK\"].map(f => gerar(f, undefined, cache)) : [];\n  const sementes = [];\n  const { dupla, lado, passo, porRei } = tabela;\n  const dtm = new Int8Array(2 * lado).fill(ILEGAL);\n  const pendentes = new Uint8Array(lado);\n  const fila = new Uint32Array(2 * lado);\n  const mapaA = alcance[final[1]], mapaB = dupla ? alcance[final[2]] : null;\n  const alvosA = saltos[final[1]], alvosB = dupla ? saltos[final[2]] : null;\n  let inicio = 0, fim = 0;\n\n  // Deixar a outra peça na casa-alvo também funciona nas capturas:\n  // ela não ataca a própria casa nem ocupa o interior de nenhum segmento.\n  function xeque(alvo, branco, a, b) {\n    return ataca(mapaA, a, alvo, branco, dupla ? b : branco)\n      || (dupla && ataca(mapaB, b, alvo, branco, a));\n  }\n\n  for (const [i, preto] of reis.entries()) {\n    for (const branco of casas) {\n      if (preto === branco || alcance.K[preto * 64 + branco]) continue;\n      for (const a of casas) {\n        if (a === preto || a === branco) continue;\n        if (peao && (a < 8 || a >= 56)) continue;\n        const base = i * porRei + (branco * 64 + a) * passo;\n        for (let b = 0; b < passo; b++) {\n          if (dupla && (b === a || b === branco || b === preto)) continue;\n          if (final === \"KBBK\" && cor(a) === cor(b)) continue;\n          const id = base + b;\n          const emXeque = xeque(preto, branco, a, b);\n          if (!emXeque) dtm[id] = EMPATE;\n          if (peao && !emXeque && a >= 48 && a + 8 !== branco && a + 8 !== preto) {\n            const pos = { vez: \"b\", branco, preto, a: a + 8 };\n            for (const destino of promocoes) {\n              const d = destino.dtm[indice(destino, pos)];\n              if (d >= 0) (sementes[d + 1] ??= []).push(id);\n            }\n          }\n          let fugas = 0;\n          for (const alvo of saltos.K[preto]) {\n            if (alvo === branco || alcance.K[alvo * 64 + branco]) continue;\n            if (!xeque(alvo, branco, a, b)) fugas++;\n          }\n          pendentes[id] = fugas;\n          dtm[lado + id] = EMPATE;\n          if (emXeque && fugas === 0) {\n            dtm[lado + id] = 0;\n            fila[fim++] = lado + id;\n          }\n        }\n      }\n    }\n    progresso({ fase: \"mapa\", etapa: i + 1, total: reis.length });\n  }\n\n  function ganhar(id, distancia) {\n    if (dtm[id] !== EMPATE) return;\n    dtm[id] = distancia;\n    fila[fim++] = id;\n  }\n\n  // Uma promoção pode alcançar um final que já leva vários meios-lances.\n  // Injete suas vitórias na camada certa, antes de propagar essa distância.\n  let camada = -1;\n  while (inicio < fim || camada + 1 < sementes.length) {\n    if (inicio === fim || dtm[fila[inicio]] > camada) {\n      camada++;\n      for (const id of sementes[camada] ?? []) ganhar(id, camada);\n      progresso({ fase: \"retrocesso\", distancia: camada, resolvidos: fim });\n      if (inicio === fim) continue;\n    }\n    const filho = fila[inicio++];\n    const distancia = dtm[filho] + 1;\n    const local = filho % lado;\n    const semB = Math.floor(local / passo);\n    const i = semB >> 12, branco = (semB >> 6) & 63, a = semB & 63;\n    const b = dupla ? local & 63 : 0;\n    if (filho < lado) {\n      // O pai é preto. Só perde quando sua última defesa também perde.\n      // Uma captura legal deixa material insuficiente e nunca entra na fila.\n      for (const { origem, inversa } of origens[i]) {\n        const pai = origem * porRei + (inversa[branco] * 64 + inversa[a]) * passo\n          + (dupla ? inversa[b] : 0);\n        if (dtm[lado + pai] !== EMPATE) continue;\n        if (--pendentes[pai] === 0) ganhar(lado + pai, distancia);\n      }\n    } else {\n      // O pai é branco. A primeira continuação vencedora já é a mais rápida.\n      const preto = reis[i];\n      for (const de of saltos.K[branco]) {\n        ganhar(local + (de - branco) * 64 * passo, distancia);\n      }\n      if (peao) {\n        if (a >= 16) ganhar(local - 8, distancia);\n        if (a >= 24 && a < 32 && a - 8 !== branco && a - 8 !== preto) {\n          ganhar(local - 16, distancia);\n        }\n        continue;\n      }\n      for (const de of alvosA[a]) {\n        const linha = (a * 64 + de) * 64;\n        if (bloqueio[linha + branco] || bloqueio[linha + preto] || (dupla && bloqueio[linha + b])) continue;\n        ganhar(local + (de - a) * passo, distancia);\n      }\n      if (dupla) {\n        for (const de of alvosB[b]) {\n          const linha = (b * 64 + de) * 64;\n          if (bloqueio[linha + branco] || bloqueio[linha + preto] || bloqueio[linha + a]) continue;\n          ganhar(local + de - b, distancia);\n        }\n      }\n    }\n  }\n  const pronta = { ...tabela, dtm };\n  cache.set(final, pronta);\n  return pronta;\n}\n\n\n\nself.onmessage = ({ data }) => {\n  const tabelas = new Map();\n  gerar(data, info => self.postMessage({ info }), tabelas);\n  self.postMessage({ tabelas }, Array.from(tabelas.values(), t => t.dtm.buffer));\n};\n";
+// a1 = 0, b1 = 1, ... h8 = 63. Uma jogada não depende da orientação da tela.
+const casas = Array.from({ length: 64 }, (_, i) => i);
+const cor = s => (s ^ (s >> 3)) & 1;
+const nome = s => "abcdefgh"[s % 8] + (1 + (s >> 3));
+const saltos = {};
+const alcance = {};
+const bloqueio = new Uint8Array(64 ** 3);
+
+for (const tipo of "KQRBN") {
+  const mapa = new Uint8Array(64 * 64);
+  alcance[tipo] = mapa;
+  saltos[tipo] = casas.map(de => casas.filter(para => {
+    if (de === para) return false;
+    const dx = Math.abs((de & 7) - (para & 7));
+    const dy = Math.abs((de >> 3) - (para >> 3));
+    const reta = dx === 0 || dy === 0;
+    const diagonal = dx === dy;
+    const atinge = {
+      K: Math.max(dx, dy) === 1,
+      Q: reta || diagonal,
+      R: reta,
+      B: diagonal,
+      N: dx * dy === 2
+    }[tipo];
+    if (!atinge) return false;
+    mapa[de * 64 + para] = 1;
+    if (tipo === "Q") {
+      const passo = (para - de) / Math.max(dx, dy);
+      for (let s = de + passo; s !== para; s += passo) {
+        bloqueio[(de * 64 + para) * 64 + s] = 1;
+      }
+    }
+    return true;
+  }));
+}
+
+alcance.P = new Uint8Array(64 * 64);
+for (const de of casas) {
+  for (const para of [de + 7, de + 9]) {
+    if (para < 64 && Math.abs((de & 7) - (para & 7)) === 1) alcance.P[de * 64 + para] = 1;
+  }
+}
+
+// Só o rei preto é levado ao triângulo. Empates na diagonal ficam duplicados.
+const triangulo = casas.filter(s => (s >> 3) <= (s & 7) && (s & 7) < 4);
+const simetrias = Array.from({ length: 8 }, (_, modo) => casas.map(s => {
+  let x = s & 7, y = s >> 3;
+  if (modo & 1) x = 7 - x;
+  if (modo & 2) y = 7 - y;
+  return modo & 4 ? 8 * x + y : 8 * y + x;
+}));
+const mapaRei = casas.map(s => {
+  const mapa = simetrias.find(t => triangulo.includes(t[s]));
+  const inversa = [];
+  for (const origem of casas) inversa[mapa[origem]] = origem;
+  return { indice: triangulo.indexOf(mapa[s]), mapa, inversa };
+});
+const pesos = triangulo.map((_, i) => mapaRei.filter(t => t.indice === i).length);
+
+// Uma entrada por aresta concreta. Duas fugas podem cair na mesma casa reduzida.
+const retornos = triangulo.map(() => []);
+for (const [origem, rei] of triangulo.entries()) {
+  for (const destino of saltos.K[rei]) {
+    const { indice, inversa } = mapaRei[destino];
+    retornos[indice].push({ origem, inversa });
+  }
+}
+
+// O peão tem direção fixa. Usamos o tabuleiro completo para KPK.
+const retornosPeao = casas.map(s => saltos.K[s].map(origem => ({ origem, inversa: casas })));
+
+
+
+const ILEGAL = -2;
+const EMPATE = -1;
+const finais = ["KQK", "KRK", "KBNK", "KBBK", "KNNK", "KPK"];
+
+function formato(final) {
+  if (!finais.includes(final)) throw new Error("Final desconhecido: " + final);
+  const dupla = final.length === 4;
+  const passo = dupla ? 64 : 1;
+  const porRei = 64 * 64 * passo;
+  const lado = (final === "KPK" ? 64 : triangulo.length) * porRei;
+  return { final, dupla, passo, porRei, lado };
+}
+
+function indice(tabela, pos) {
+  if (tabela.final === "KPK") {
+    return (pos.vez === "b" ? tabela.lado : 0) + (pos.preto * 64 + pos.branco) * 64 + pos.a;
+  }
+  const { indice: i, mapa } = mapaRei[pos.preto];
+  const base = (i * 64 + mapa[pos.branco]) * 64 + mapa[pos.a];
+  return (pos.vez === "b" ? tabela.lado : 0) + base * tabela.passo
+    + (tabela.dupla ? mapa[pos.b] : 0);
+}
+
+function decodificar(tabela, id) {
+  const local = id % tabela.lado;
+  const semB = Math.floor(local / tabela.passo);
+  return {
+    final: tabela.final,
+    vez: id < tabela.lado ? "w" : "b",
+    preto: tabela.final === "KPK" ? semB >> 12 : triangulo[semB >> 12],
+    branco: (semB >> 6) & 63,
+    a: semB & 63,
+    b: tabela.dupla ? local & 63 : -1
+  };
+}
+
+function pesoFisico(tabela, local) {
+  if (tabela.final === "KPK") return 1;
+  const peso = pesos[Math.floor(local / tabela.porRei)];
+  return tabela.final[1] === tabela.final[2] ? peso / 2 : peso;
+}
+
+// Todo ataque de cavalo ou rei tem segmento intermediário vazio.
+function ataca(mapa, de, para, rei, outra) {
+  const par = de * 64 + para;
+  return mapa[par] && !bloqueio[par * 64 + rei] && !bloqueio[par * 64 + outra];
+}
+
+function gerar(final, progresso = () => {}, cache = new Map()) {
+  if (cache.has(final)) return cache.get(final);
+  const tabela = formato(final);
+  const peao = final === "KPK";
+  const reis = peao ? casas : triangulo;
+  const origens = peao ? retornosPeao : retornos;
+  const promocoes = peao ? ["KQK", "KRK"].map(f => gerar(f, undefined, cache)) : [];
+  const sementes = [];
+  const { dupla, lado, passo, porRei } = tabela;
+  const dtm = new Int8Array(2 * lado).fill(ILEGAL);
+  const pendentes = new Uint8Array(lado);
+  const fila = new Uint32Array(2 * lado);
+  const mapaA = alcance[final[1]], mapaB = dupla ? alcance[final[2]] : null;
+  const alvosA = saltos[final[1]], alvosB = dupla ? saltos[final[2]] : null;
+  let inicio = 0, fim = 0;
+
+  // Deixar a outra peça na casa-alvo também funciona nas capturas:
+  // ela não ataca a própria casa nem ocupa o interior de nenhum segmento.
+  function xeque(alvo, branco, a, b) {
+    return ataca(mapaA, a, alvo, branco, dupla ? b : branco)
+      || (dupla && ataca(mapaB, b, alvo, branco, a));
+  }
+
+  for (const [i, preto] of reis.entries()) {
+    for (const branco of casas) {
+      if (preto === branco || alcance.K[preto * 64 + branco]) continue;
+      for (const a of casas) {
+        if (a === preto || a === branco) continue;
+        if (peao && (a < 8 || a >= 56)) continue;
+        const base = i * porRei + (branco * 64 + a) * passo;
+        for (let b = 0; b < passo; b++) {
+          if (dupla && (b === a || b === branco || b === preto)) continue;
+          if (final === "KBBK" && cor(a) === cor(b)) continue;
+          const id = base + b;
+          const emXeque = xeque(preto, branco, a, b);
+          if (!emXeque) dtm[id] = EMPATE;
+          if (peao && !emXeque && a >= 48 && a + 8 !== branco && a + 8 !== preto) {
+            const pos = { vez: "b", branco, preto, a: a + 8 };
+            for (const destino of promocoes) {
+              const d = destino.dtm[indice(destino, pos)];
+              if (d >= 0) (sementes[d + 1] ??= []).push(id);
+            }
+          }
+          let fugas = 0;
+          for (const alvo of saltos.K[preto]) {
+            if (alvo === branco || alcance.K[alvo * 64 + branco]) continue;
+            if (!xeque(alvo, branco, a, b)) fugas++;
+          }
+          pendentes[id] = fugas;
+          dtm[lado + id] = EMPATE;
+          if (emXeque && fugas === 0) {
+            dtm[lado + id] = 0;
+            fila[fim++] = lado + id;
+          }
+        }
+      }
+    }
+    progresso({ fase: "mapa", etapa: i + 1, total: reis.length });
+  }
+
+  function ganhar(id, distancia) {
+    if (dtm[id] !== EMPATE) return;
+    dtm[id] = distancia;
+    fila[fim++] = id;
+  }
+
+  // Uma promoção pode alcançar um final que já leva vários meios-lances.
+  // Injete suas vitórias na camada certa, antes de propagar essa distância.
+  let camada = -1;
+  while (inicio < fim || camada + 1 < sementes.length) {
+    if (inicio === fim || dtm[fila[inicio]] > camada) {
+      camada++;
+      for (const id of sementes[camada] ?? []) ganhar(id, camada);
+      progresso({ fase: "retrocesso", distancia: camada, resolvidos: fim });
+      if (inicio === fim) continue;
+    }
+    const filho = fila[inicio++];
+    const distancia = dtm[filho] + 1;
+    const local = filho % lado;
+    const semB = Math.floor(local / passo);
+    const i = semB >> 12, branco = (semB >> 6) & 63, a = semB & 63;
+    const b = dupla ? local & 63 : 0;
+    if (filho < lado) {
+      // O pai é preto. Só perde quando sua última defesa também perde.
+      // Uma captura legal deixa material insuficiente e nunca entra na fila.
+      for (const { origem, inversa } of origens[i]) {
+        const pai = origem * porRei + (inversa[branco] * 64 + inversa[a]) * passo
+          + (dupla ? inversa[b] : 0);
+        if (dtm[lado + pai] !== EMPATE) continue;
+        if (--pendentes[pai] === 0) ganhar(lado + pai, distancia);
+      }
+    } else {
+      // O pai é branco. A primeira continuação vencedora já é a mais rápida.
+      const preto = reis[i];
+      for (const de of saltos.K[branco]) {
+        ganhar(local + (de - branco) * 64 * passo, distancia);
+      }
+      if (peao) {
+        if (a >= 16) ganhar(local - 8, distancia);
+        if (a >= 24 && a < 32 && a - 8 !== branco && a - 8 !== preto) {
+          ganhar(local - 16, distancia);
+        }
+        continue;
+      }
+      for (const de of alvosA[a]) {
+        const linha = (a * 64 + de) * 64;
+        if (bloqueio[linha + branco] || bloqueio[linha + preto] || (dupla && bloqueio[linha + b])) continue;
+        ganhar(local + (de - a) * passo, distancia);
+      }
+      if (dupla) {
+        for (const de of alvosB[b]) {
+          const linha = (b * 64 + de) * 64;
+          if (bloqueio[linha + branco] || bloqueio[linha + preto] || bloqueio[linha + a]) continue;
+          ganhar(local + de - b, distancia);
+        }
+      }
+    }
+  }
+  const pronta = { ...tabela, dtm };
+  cache.set(final, pronta);
+  return pronta;
+}
+
+
+
+
+const titulos = {
+  KQK: "Dama", KRK: "Torre", KBNK: "Bispo e cavalo", KBBK: "Dois bispos",
+  KNNK: "Dois cavalos", KPK: "Peão"
+};
+
+function pecas(pos) {
+  const lista = [["K", pos.branco], ["k", pos.preto], [pos.final[1], pos.a]];
+  if (pos.b >= 0) lista.push([pos.final[2], pos.b]);
+  return lista;
+}
+
+function fen(pos) {
+  const tabuleiro = Array(64).fill("1");
+  for (const [tipo, s] of pecas(pos)) tabuleiro[s] = tipo;
+  const linhas = [];
+  for (let y = 7; y >= 0; y--) {
+    linhas.push(tabuleiro.slice(8 * y, 8 * y + 8).join("").replace(/1+/g, s => s.length));
+  }
+  return linhas.join("/") + " " + pos.vez + " - - 0 1";
+}
+
+function lerFen(texto) {
+  const campos = texto.trim().split(/\s+/);
+  const [desenho, vez, roque, passagem, meio, numero] = campos;
+  if (![2, 6].includes(campos.length) || !["w", "b"].includes(vez)) {
+    throw new Error("Use o tabuleiro FEN seguido de w ou b, ou os seis campos completos.");
+  }
+  if (campos.length === 6 && (roque !== "-" || passagem !== "-" ||
+      !/^\d+$/.test(meio) || !/^[1-9]\d*$/.test(numero))) {
+    throw new Error("Use FEN sem roque ou en passant e com contadores válidos.");
+  }
+  const linhas = desenho.split("/");
+  if (linhas.length !== 8) throw new Error("O tabuleiro precisa ter oito fileiras.");
+  const lista = [];
+  for (const [i, linha] of linhas.entries()) {
+    if (!/^[1-8KkQRBNP]+$/.test(linha) || /\d\d/.test(linha)) throw new Error("Fileira FEN inválida.");
+    let x = 0;
+    for (const c of linha) {
+      if (/\d/.test(c)) x += Number(c);
+      else lista.push([c, (7 - i) * 8 + x++]);
+    }
+    if (x !== 8) throw new Error("Cada fileira deve ocupar oito casas.");
+  }
+  const busca = tipo => lista.filter(([c]) => tipo.includes(c)).map(([, s]) => s);
+  const brancos = busca("K"), pretos = busca("k");
+  if (brancos.length !== 1 || pretos.length !== 1) throw new Error("Coloque um rei de cada cor.");
+  const extras = lista.filter(([c]) => !"Kk".includes(c)).sort(([a], [b]) => a.localeCompare(b));
+  const final = "K" + extras.map(([c]) => c).join("") + "K";
+  if (!finais.includes(final)) throw new Error("Finais disponíveis: " + finais.join(", ") + ".");
+  const a = extras[0][1], b = extras[1]?.[1] ?? -1;
+  if (final === "KBBK" && cor(a) === cor(b)) throw new Error("Use bispos de casas de cores opostas.");
+  if (final === "KPK" && (a < 8 || a >= 56)) throw new Error("O peão deve estar entre a 2ª e a 7ª fileira.");
+  const pos = { final, vez, branco: brancos[0], preto: pretos[0], a, b };
+  if (alcance.K[pos.branco * 64 + pos.preto]) throw new Error("Os reis precisam ficar separados.");
+  if (vez === "w" && emXeque(pos)) throw new Error("As pretas estão em xeque. Verifique a vez de jogar.");
+  return pos;
+}
+
+function livre(de, para, ocupadas) {
+  const base = (de * 64 + para) * 64;
+  return ocupadas.every(s => !bloqueio[base + s]);
+}
+
+function emXeque(pos, alvo = pos.preto) {
+  if (alcance.K[pos.branco * 64 + alvo]) return true;
+  const extras = pecas(pos).slice(2);
+  const ocupadas = [pos.branco, ...extras.map(([, s]) => s)];
+  return extras.some(([tipo, s]) => s !== alvo && alcance[tipo][s * 64 + alvo]
+    && livre(s, alvo, ocupadas));
+}
+
+// Cada filho retém as coordenadas originais para mostrar o lance na tela.
+function lances(pos) {
+  const lista = [];
+  function incluir(de, para, filho, promocao = "") {
+    lista.push({ de, para, filho, promocao, uci: nome(de) + nome(para) + promocao.toLowerCase() });
+  }
+  if (pos.vez === "b") {
+    for (const para of saltos.K[pos.preto]) {
+      if (para === pos.branco || emXeque(pos, para)) continue;
+      const captura = para === pos.a || para === pos.b;
+      incluir(pos.preto, para, captura ? null : { ...pos, preto: para, vez: "w" });
+    }
+    return lista;
+  }
+  const ocupadas = pecas(pos).map(([, s]) => s);
+  for (const para of saltos.K[pos.branco]) {
+    if (!ocupadas.includes(para) && !alcance.K[para * 64 + pos.preto]) {
+      incluir(pos.branco, para, { ...pos, branco: para, vez: "b" });
+    }
+  }
+  if (pos.final === "KPK") {
+    const para = pos.a + 8;
+    if (ocupadas.includes(para)) return lista;
+    if (para >= 56) {
+      for (const tipo of "QRBN") {
+        const filho = "QR".includes(tipo) ? { ...pos, a: para, vez: "b", final: "K" + tipo + "K" } : null;
+        incluir(pos.a, para, filho, tipo);
+      }
+    } else {
+      incluir(pos.a, para, { ...pos, a: para, vez: "b" });
+      if (pos.a < 16 && !ocupadas.includes(para + 8)) {
+        incluir(pos.a, para + 8, { ...pos, a: para + 8, vez: "b" });
+      }
+    }
+    return lista;
+  }
+  for (const chave of pos.b < 0 ? ["a"] : ["a", "b"]) {
+    const de = pos[chave];
+    const tipo = pos.final[chave === "a" ? 1 : 2];
+    for (const para of saltos[tipo][de]) {
+      if (ocupadas.includes(para) || !livre(de, para, ocupadas)) continue;
+      incluir(de, para, { ...pos, [chave]: para, vez: "b" });
+    }
+  }
+  return lista;
+}
+
+function consultar(pos, tabelas) {
+  if (!pos) return EMPATE;
+  const tabela = tabelas.get(pos.final);
+  if (!tabela) throw new Error("Calcule o final " + pos.final + " antes de consultar.");
+  const d = tabela.dtm[indice(tabela, pos)];
+  if (d === ILEGAL || d === undefined) throw new Error("Posição ilegal: " + fen(pos));
+  return d;
+}
+
+function analisar(pos, tabelas) {
+  const dtm = consultar(pos, tabelas);
+  const opcoes = lances(pos);
+  for (const lance of opcoes) {
+    lance.dtm = consultar(lance.filho, tabelas);
+    lance.otimo = dtm < 0 ? lance.dtm < 0 : lance.dtm === dtm - 1;
+  }
+  const custo = lance => lance.dtm < 0 ? Infinity : lance.dtm;
+  const sinal = pos.vez === "w" ? 1 : -1;
+  opcoes.sort((a, b) => sinal * (custo(a) - custo(b)) || a.uci.localeCompare(b.uci));
+  return { dtm, opcoes };
+}
+
+
+
+// Cada posição inicial tem uma única jogada que preserva o mate mais curto.
+const desafios = [
+  { fen: "8/8/8/8/1N6/1KN5/8/k7 w", mate: 1 },
+  { fen: "8/8/7Q/8/2K5/8/8/1k6 w", mate: 2 },
+  { fen: "6Q1/8/8/8/3K4/8/2k5/8 w", mate: 3 },
+  { fen: "8/8/8/8/3K3R/8/8/2k5 w", mate: 3 },
+  { fen: "8/8/8/8/8/1K5B/8/k3B3 w", mate: 3 },
+  { fen: "8/4B3/8/8/8/1K6/8/1k1N4 w", mate: 3 },
+  { fen: "8/5R2/8/8/8/8/8/1k1K4 w", mate: 4 },
+  { fen: "8/5B2/8/6B1/3K4/8/8/1k6 w", mate: 4 },
+  { fen: "8/8/8/8/1B6/8/8/1k1KN3 w", mate: 5 },
+  { fen: "7k/8/P7/6K1/8/8/8/8 w", mate: 5 },
+  { fen: "8/5P1k/8/7K/8/8/8/8 w", mate: 6 },
+  { fen: "8/8/7P/4K3/8/6k1/8/8 w", mate: 7 }
+];
+
+function tentar(pos, uci, tabelas) {
+  if (pos.vez !== "w") throw new Error("O treino começa com uma jogada das brancas.");
+  const { opcoes } = analisar(pos, tabelas);
+  const lance = opcoes.find(l => l.uci === uci);
+  if (!lance) throw new Error("Lance inválido.");
+  if (!lance.otimo) {
+    const extras = (lance.dtm - opcoes[0].dtm) / 2;
+    const motivo = lance.dtm < 0
+      ? "A defesa consegue empatar."
+      : "Esse lance ainda vence, mas exige mais " + extras + (extras === 1 ? " lance." : " lances.");
+    return { erro: motivo, linha: [] };
+  }
+  if (lance.dtm === 0) return { linha: [lance] };
+  const defesa = analisar(lance.filho, tabelas).opcoes[0];
+  return { linha: [lance, defesa] };
+}
+
+
+
+
+
+
+const exemplos = {
+  KPK: "8/5P1k/8/7K/8/8/8/8 w",
+  KQK: "7K/6Q1/8/8/8/3k4/8/8 w",
+  KRK: "7K/8/8/8/8/8/2k5/1R6 w",
+  KBBK: "8/8/8/8/7B/8/3k4/K2B4 w",
+  KBNK: "8/8/8/8/8/7B/8/Nk5K w",
+  KNNK: "8/8/8/8/8/2N5/8/k1K1N3 w"
+};
+const nomes = { K: "Rei", k: "Rei", Q: "Dama", R: "Torre", B: "Bispo", N: "Cavalo", P: "Peão" };
+const simbolos = { K: "♚", k: "♚", Q: "♛", R: "♜", B: "♝", N: "♞", P: "♟" };
+const porId = id => document.getElementById(id);
+const tabelas = new Map();
+const modal = porId("modal");
+const trilha = [];
+let posicao, resultado, tarefa, anterior, selecionada, encerramento;
+let invertido = false, oculto = false;
+let treino = -1;
+
+function botao(texto, acao, classe = "") {
+  const el = document.createElement("button");
+  el.textContent = texto;
+  el.className = classe;
+  el.onclick = acao;
+  return el;
+}
+
+function abrir(secao) {
+  for (const s of modal.querySelectorAll("section")) s.hidden = s.id !== secao;
+  modal.showModal();
+}
+
+function escolher(s) {
+  if (!resultado || encerramento) return;
+  const opcoes = resultado.opcoes.filter(l => l.de === selecionada && l.para === s);
+  if (opcoes.length === 1) return jogar(opcoes[0]);
+  if (opcoes.length > 1) {
+    porId("escolhas").replaceChildren(...opcoes.map(l => botao(nomes[l.promocao], () => {
+      modal.close();
+      jogar(l);
+    })));
+    abrir("promover");
+    return;
+  }
+  selecionada = s !== selecionada && resultado.opcoes.some(l => l.de === s) ? s : null;
+  desenhar();
+}
+
+function desenhar() {
+  const mapa = new Map(pecas(posicao).map(([tipo, s]) => [s, tipo]));
+  if (encerramento) {
+    mapa.delete(encerramento.de);
+    mapa.set(encerramento.para, encerramento.promocao || "k");
+  }
+  const alvos = resultado?.opcoes.filter(l => l.de === selecionada).map(l => l.para) ?? [];
+  const elementos = casas.map(i => {
+    const s = invertido ? i ^ 7 : i ^ 56;
+    const peca = mapa.get(s);
+    const casa = botao("", () => escolher(s), "casa");
+    casa.dataset.casa = nome(s);
+    let rotulo = nome(s);
+    if (peca) {
+      const span = document.createElement("span");
+      span.className = "peca" + (peca === "k" ? "" : " branca");
+      span.textContent = simbolos[peca] + "\uFE0E";
+      casa.append(span);
+      rotulo += ", " + nomes[peca] + (peca === "k" ? " das pretas" : " das brancas");
+    }
+    casa.setAttribute("aria-label", rotulo);
+    if (!(((s >> 3) ^ s) & 1)) casa.classList.add("escura");
+    if (s === anterior?.de || s === anterior?.para) casa.classList.add("ultima");
+    if (s === selecionada) casa.classList.add("escolhida");
+    if (alvos.includes(s)) casa.classList.add("destino");
+    if (i % 8 === 0) {
+      const linha = document.createElement("i");
+      linha.textContent = nome(s)[1];
+      casa.append(linha);
+    }
+    if (i >= 56) {
+      const coluna = document.createElement("i");
+      coluna.textContent = nome(s)[0];
+      coluna.className = "col";
+      casa.append(coluna);
+    }
+    return casa;
+  });
+  porId("tabuleiro").replaceChildren(...elementos);
+}
+
+function distancia(d) {
+  if (d < 0) return "Empate";
+  if (d === 0) return "Xeque-mate";
+  return "Mate em " + Math.ceil(d / 2);
+}
+
+function atualizar() {
+  desenhar();
+  const treinando = treino >= 0;
+  const esconder = treinando || oculto;
+  const pretas = encerramento ? posicao.vez === "w" : posicao.vez === "b";
+  const opcoes = resultado?.opcoes ?? [];
+  const d = resultado?.dtm;
+  porId("vez").textContent = encerramento || (resultado && !opcoes.length)
+    ? "Fim da partida" : (pretas ? "Pretas jogam" : "Brancas jogam");
+  porId("vez").classList.toggle("pretas", pretas);
+  porId("codigo").textContent = treinando ? "Desafio " + (treino + 1) + " de " + desafios.length
+    : encerramento ? "" : posicao.final;
+  porId("treinar").textContent = treinando ? "Sair do treino" : "Treinar";
+  porId("melhor").textContent = treinando ? "Dica de peça" : "Jogar melhor lance";
+  porId("sortear").textContent = treinando
+    ? (treino + 1 === desafios.length ? "Voltar ao início" : "Próximo desafio") : "Outra posição";
+  porId("ocultar").hidden = treinando;
+  porId("voltar").disabled = !trilha.length;
+  porId("melhor").disabled = !opcoes.length;
+  porId("sortear").disabled = !tabelas.has(posicao.final);
+  porId("mapa").disabled = !resultado || treinando;
+  porId("importar").disabled = Boolean(encerramento);
+  porId("ocultar").textContent = oculto ? "Mostrar avaliação" : "Ocultar avaliação";
+  porId("ocultar").setAttribute("aria-pressed", String(oculto));
+  for (const el of porId("finais").children) {
+    el.setAttribute("aria-pressed", String(el.dataset.final === posicao.final));
+  }
+  const hist = porId("historico");
+  hist.textContent = trilha.map(item => item.lance.uci).join("  ·  ");
+  hist.scrollTop = hist.scrollHeight;
+  let titulo = "Calculando…", detalhe = "Preparando a tabela de finais neste dispositivo.";
+  if (encerramento) {
+    titulo = "Empate";
+    detalhe = "Material insuficiente para dar mate. Volte um lance para explorar outra sequência.";
+  } else if (resultado) {
+    titulo = distancia(d);
+    if (treinando && d === 0) {
+      titulo = "Desafio resolvido";
+      detalhe = "Xeque-mate no caminho mais curto contra a melhor defesa.";
+    } else if (treinando) {
+      detalhe = anterior ? "As pretas responderam com " + anterior.uci + ". Sua vez."
+        : "Você joga de brancas. Encontre o mate mais curto contra a melhor defesa.";
+    } else if (d === 0) detalhe = "O rei preto está em xeque e não pode escapar.";
+    else if (!opcoes.length) detalhe = "Afogamento. O rei preto está sem lances legais e fora de xeque.";
+    else if (oculto) {
+      titulo = "Qual é o seu lance?";
+      detalhe = "Escolha uma peça e uma casa de destino ou jogue pela lista.";
+    } else if (d < 0) detalhe = "Com a melhor defesa, as pretas conseguem evitar o mate.";
+    else detalhe = "Com jogo perfeito, as brancas dão mate em " + d + (d === 1 ? " meio-lance." : " meios-lances.");
+    if (pretas && opcoes.length && emXeque(posicao)) detalhe = "Xeque. " + detalhe;
+  }
+  porId("estado").textContent = titulo;
+  porId("detalhe").textContent = detalhe;
+  const lista = esconder ? [...opcoes].sort((a, b) => a.uci.localeCompare(b.uci)) : opcoes;
+  porId("lista").replaceChildren(...lista.map(l => {
+    const el = botao("", () => jogar(l), "lance" + (l.otimo && !esconder ? " otimo" : ""));
+    const jogada = document.createElement("span");
+    jogada.textContent = nome(l.de) + " → " + nome(l.para) + (l.promocao ? "  " + nomes[l.promocao] : "");
+    const avaliacao = document.createElement("span");
+    avaliacao.textContent = esconder ? "" : distancia(l.dtm);
+    el.append(jogada, avaliacao);
+    el.onmouseenter = () => {
+      for (const s of [l.de, l.para]) document.querySelector('[data-casa="' + nome(s) + '"]').classList.add("previa");
+    };
+    el.onmouseleave = () => document.querySelectorAll(".previa").forEach(c => c.classList.remove("previa"));
+    return el;
+  }));
+  porId("lista").scrollTop = 0;
+}
+
+function carregar(pos) {
+  tarefa?.terminate();
+  posicao = pos;
+  resultado = null;
+  selecionada = null;
+  encerramento = null;
+  function pronto() {
+    resultado = analisar(posicao, tabelas);
+    atualizar();
+  }
+  if (tabelas.has(pos.final)) return pronto();
+  atualizar();
+  const url = URL.createObjectURL(new Blob([fonteWorker], { type: "text/javascript" }));
+  tarefa = new Worker(url);
+  URL.revokeObjectURL(url);
+  const ativa = tarefa;
+  tarefa.onmessage = ({ data }) => {
+    if (ativa !== tarefa) return;
+    if (data.info) {
+      const info = data.info;
+      porId("detalhe").textContent = info.fase === "mapa"
+        ? "Mapeando casas do rei · " + info.etapa + " de " + info.total
+        : "Voltando a partir dos mates · distância " + info.distancia;
+      return;
+    }
+    for (const [final, tabela] of data.tabelas) tabelas.set(final, tabela);
+    ativa.terminate();
+    tarefa = null;
+    pronto();
+  };
+  tarefa.onerror = () => {
+    porId("estado").textContent = "Cálculo interrompido";
+    porId("detalhe").textContent = "Reinicie a posição para tentar novamente.";
+  };
+  tarefa.postMessage(pos.final);
+}
+
+function iniciar(pos, desafio = -1) {
+  treino = desafio;
+  trilha.length = 0;
+  anterior = null;
+  carregar(pos);
+}
+
+function jogar(lance) {
+  if (treino >= 0) {
+    const tentativa = tentar(posicao, lance.uci, tabelas);
+    if (tentativa.erro) {
+      porId("detalhe").textContent = tentativa.erro + " Tente outra vez.";
+      selecionada = null;
+      desenhar();
+      return;
+    }
+    for (const passo of tentativa.linha) {
+      trilha.push({ pos: posicao, lance: passo });
+      anterior = passo;
+      posicao = passo.filho;
+    }
+    carregar(posicao);
+    return;
+  }
+  trilha.push({ pos: posicao, lance });
+  anterior = lance;
+  if (lance.filho) return carregar(lance.filho);
+  encerramento = lance;
+  resultado = null;
+  selecionada = null;
+  atualizar();
+}
+
+porId("voltar").onclick = () => {
+  let item = trilha.pop();
+  if (treino >= 0 && item.pos.vez === "b") item = trilha.pop();
+  anterior = trilha.at(-1)?.lance;
+  carregar(item.pos);
+};
+porId("reiniciar").onclick = () => iniciar(trilha[0]?.pos ?? posicao, treino);
+porId("virar").onclick = () => { invertido = !invertido; desenhar(); };
+porId("treinar").onclick = () => {
+  if (treino >= 0) iniciar(posicao);
+  else iniciar(lerFen(desafios[0].fen), 0);
+};
+porId("melhor").onclick = () => {
+  if (treino < 0) return jogar(resultado.opcoes[0]);
+  selecionada = resultado.opcoes[0].de;
+  porId("detalhe").textContent = "Procure uma jogada com a peça de " + nome(selecionada) + ".";
+  desenhar();
+};
+porId("ocultar").onclick = () => { oculto = !oculto; atualizar(); };
+porId("sortear").onclick = () => {
+  if (treino >= 0) {
+    const proximo = (treino + 1) % desafios.length;
+    return iniciar(lerFen(desafios[proximo].fen), proximo);
+  }
+  const tabela = tabelas.get(posicao.final);
+  let id;
+  do {
+    id = Math.floor(Math.random() * tabela.dtm.length);
+  } while (tabela.dtm[id] === ILEGAL || tabela.dtm[id] === 0);
+  iniciar(decodificar(tabela, id));
+};
+porId("ajuda").onclick = () => abrir("guia");
+function mostrarMapa(vez) {
+  const tabela = tabelas.get(posicao.final);
+  const brancas = new Map(pecas(posicao).filter(([tipo]) => tipo !== "k").map(([tipo, s]) => [s, tipo]));
+  porId("turno").textContent = vez === "w" ? "Brancas jogam" : "Pretas jogam";
+  porId("troca").onclick = () => mostrarMapa(vez === "w" ? "b" : "w");
+  const grade = casas.map(i => {
+    const s = invertido ? i ^ 7 : i ^ 56;
+    const nova = { ...posicao, vez, preto: s };
+    const d = tabela.dtm[indice(tabela, nova)];
+    const texto = d === ILEGAL ? simbolos[brancas.get(s)] ?? "" : d < 0 ? "E" : String(Math.ceil(d / 2));
+    const el = botao(texto, () => { modal.close(); iniciar(nova); });
+    el.disabled = d === ILEGAL;
+    el.title = nome(s) + " · " + (el.disabled ? "Casa indisponível" : distancia(d));
+    el.setAttribute("aria-label", el.title);
+    if (d >= 0) {
+      el.classList.add("vitoria");
+      el.style.setProperty("--tom", "hsl(159 39% " + (19 + d * 0.28) + "%)");
+    } else if (!el.disabled) el.classList.add("empate");
+    if (s === posicao.preto) el.classList.add("atual");
+    return el;
+  });
+  porId("grade").replaceChildren(...grade);
+}
+porId("mapa").onclick = () => {
+  mostrarMapa(posicao.vez);
+  abrir("explorar");
+};
+porId("oposicao").onclick = () => {
+  modal.close();
+  iniciar(lerFen("8/8/8/k7/8/K7/1P6/8 w"));
+};
+porId("importar").onclick = () => {
+  porId("entrada").value = fen(posicao);
+  porId("erro").textContent = "";
+  abrir("editor");
+  porId("entrada").select();
+};
+porId("formulario").onsubmit = evento => {
+  evento.preventDefault();
+  try {
+    const nova = lerFen(porId("entrada").value);
+    modal.close();
+    iniciar(nova);
+  } catch (erro) {
+    porId("erro").textContent = erro.message;
+  }
+};
+for (const [final, exemplo] of Object.entries(exemplos)) {
+  const el = botao(titulos[final], () => iniciar(lerFen(exemplo)));
+  const icone = document.createElement("span");
+  icone.textContent = simbolos[final[1]] + "\uFE0E";
+  icone.setAttribute("aria-hidden", "true");
+  el.prepend(icone);
+  el.dataset.final = final;
+  porId("finais").append(el);
+}
+iniciar(lerFen(exemplos.KPK));
+</script>
+</body>
+</html>
