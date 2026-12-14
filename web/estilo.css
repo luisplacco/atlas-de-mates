@@ -19,6 +19,8 @@ h1 { display: flex; align-items: center; gap: 12px }
 h1 span { color: #e3bc77; font: 2.4rem/1 "Segoe UI Symbol", serif }
 header button:enabled:hover { background: #ffffff17 }
 #importar { border: 1px solid #ffffff50 }
+#treinar { color: #123b32; background: #e3bc77; padding-inline: 16px }
+#treinar:hover { background: #f4d29c }
 nav { margin: 22px 0; justify-content: start; overflow-x: auto; padding: 4px }
 nav button { white-space: nowrap; color: var(--cinza); padding: 9px 16px; display: flex; gap: 9px; align-items: center }
 nav span { font: 1.28rem/1 "Segoe UI Symbol", serif }
@@ -93,6 +95,10 @@ textarea { display: block; padding: 10px; font: 1rem/1.5 Consolas, monospace; wi
   #detalhe { min-height: 0 }
   h2 { margin-top: 8px }
   .botoes { margin: 12px 0 }
+}
+@media (max-width: 500px) {
+  .cabecalho { flex-direction: column; padding-block: 10px }
+  .acoes { justify-content: center; width: 100% }
 }
 @media (max-width: 440px) {
   .controles { display: grid; grid-template-columns: 1fr 1fr; gap: 0 }

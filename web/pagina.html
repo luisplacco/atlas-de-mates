@@ -9,7 +9,7 @@
 <body>
 <header><div class="centro cabecalho">
   <h1><span aria-hidden="true">♞</span>Atlas de mates</h1>
-  <div class="acoes"><button id="importar">Posição FEN</button><button id="ajuda">Como funciona</button></div>
+  <div class="acoes"><button id="treinar">Treinar</button><button id="importar">Posição FEN</button><button id="ajuda">Como funciona</button></div>
 </div></header>
 <main class="centro">
   <nav id="finais" aria-label="Escolher final"></nav>
@@ -28,7 +28,7 @@
         <span id="vez"></span><span id="codigo"></span>
       </div>
       <h2 id="estado" aria-live="polite"></h2>
-      <p id="detalhe"></p>
+      <p id="detalhe" aria-live="polite"></p>
       <div class="botoes">
         <button id="melhor">Jogar melhor lance</button>
         <button id="sortear">Outra posição</button>
@@ -53,6 +53,7 @@
   <section id="guia">
     <h2>Como explorar</h2>
     <p>Escolha um final. Clique em uma peça e depois na casa de destino. Para promover, escolha a nova peça. Você também pode selecionar qualquer lance na lista.</p>
+    <p>Em Treinar, você joga de brancas e o motor responde com a defesa mais longa. Cada desafio tem uma única abertura ótima. Se precisar de uma pista, peça uma dica de peça.</p>
     <p>As brancas procuram o mate mais curto. As pretas tentam empatar ou adiar o mate. A indicação em cada linha considera a posição depois do lance. Um meio-lance é uma jogada de um dos lados.</p>
     <p>Em Mapa do rei, experimente trocar a vez. Os números contam as jogadas das brancas até o mate em cada casa do rei preto.</p>
     <p>O motor parte dos mates e percorre os lances ao contrário. Ele calcula a distância com jogo perfeito, sem regras de repetição ou relógio dos 50 lances. Empate inclui ciclos e posições sem material para dar mate.</p>

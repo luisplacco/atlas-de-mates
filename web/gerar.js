@@ -8,7 +8,7 @@ const juntar = arquivos => arquivos.map(caminho => ler(caminho)
 
 const motor = ["../motor/geometria.js", "../motor/tabela.js"];
 const worker = juntar([...motor, "calculo.js"]);
-const app = juntar([...motor, "../motor/partida.js", "app.js"]);
+const app = juntar([...motor, "../motor/partida.js", "../motor/treino.js", "app.js"]);
 const html = ler("pagina.html")
   .replace("/* ESTILO */", () => ler("estilo.css"))
   .replace("/* MOTOR */", () => "const fonteWorker = " + JSON.stringify(worker) + ";\n" + app);

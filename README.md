@@ -12,6 +12,18 @@ alguns segundos. Para jogar, clique na peça e na casa de destino. Use **Ocultar
 avaliação** para resolver por conta própria ou **Jogar melhor lance** para seguir
 uma linha ótima.
 
+## Treinar contra a melhor defesa
+
+Em **Treinar**, resolva 12 desafios de mate em um a sete lances. Cada abertura
+tem uma única jogada que mantém a distância mínima. O motor joga de pretas e
+resiste pelo maior tempo possível. Se uma tentativa empatar ou alongar o mate,
+o tabuleiro conserva a posição para outra tentativa. **Dica de peça** indica
+a casa de origem. **Voltar** desfaz a jogada e a resposta do motor.
+
+Os [testes de treino](test/treino.test.js) conferem a primeira jogada única,
+aceitam todas as continuações de mesma distância nas posições percorridas e
+seguem uma linha ótima até o xeque-mate de cada desafio.
+
 ## Um tabuleiro, dois resultados
 
 Abra **Mapa do rei → Explorar oposição de reis**. Mantenha o rei branco em a3,
