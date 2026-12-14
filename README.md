@@ -4,9 +4,9 @@
 branco está a uma casa da promoção. Troque-o por uma dama e o rei preto fica
 afogado. Escolha a torre e as brancas forçam o mate em seis lances.
 
-[Baixar o tabuleiro interativo](https://github.com/luisplacco/atlas-de-mates/releases/latest/download/atlas.html) · [Método](docs/metodo.md) · [Experimentos](docs/experimentos.md) · [Dados](dados/)
+[**Jogar no navegador**](https://luisplacco.github.io/atlas-de-mates/) · [Baixar para jogar offline](https://github.com/luisplacco/atlas-de-mates/releases/latest/download/atlas.html) · [Método](docs/metodo.md) · [Experimentos](docs/experimentos.md) · [Dados](dados/)
 
-Baixe `atlas.html` e abra o arquivo num navegador moderno. O motor roda
+Abra o tabuleiro online ou baixe `atlas.html` e abra o arquivo num navegador moderno. O motor roda
 localmente, inclusive sem conexão. O primeiro cálculo de cada final pode levar
 alguns segundos. Para jogar, clique na peça e na casa de destino. Use **Ocultar
 avaliação** para resolver por conta própria ou **Jogar melhor lance** para seguir
